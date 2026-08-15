@@ -18,7 +18,7 @@ class ProyectoController extends Controller
     // Obtener todos los proyectos
     public function index()
     {
-        $proyectos = Proyecto::obtenerEstaticos();
+        $proyectos = Proyecto::all();
         $uf = $this->ufService->obtenerUfDelDia();
         return view('proyectos.index', compact('proyectos', 'uf'));
     }
@@ -31,78 +31,68 @@ class ProyectoController extends Controller
 
     public function store(Request $request)
     {
-        $proyectos = Proyecto::obtenerEstaticos();
-        $nuevoId = count($proyectos) > 0 ? max(array_column($proyectos, 'id')) + 1 : 1;
-        
-        $nuevoProyecto = [
-            'id' => $nuevoId,
+        $usuario = $request->session()->get('usuario_autenticado');
+
+        Proyecto::create([
             'nombre' => $request->nombre,
             'fecha_inicio' => $request->fecha_inicio,
             'estado' => $request->estado,
             'responsable' => $request->responsable,
-            'monto' => $request->monto
-        ];
-        
-        $proyectos[] = $nuevoProyecto;
-        Proyecto::guardarEstaticos($proyectos);
-        
+            'monto' => $request->monto,
+            'created_by' => $usuario['id'] ?? null,
+        ]);
+
         return redirect('/proyectos')->with('success', 'Proyecto creado exitosamente.');
     }
 
     // Obtener un proyecto por ID
     public function show($id)
     {
-        $proyectos = Proyecto::obtenerEstaticos();
-        $proyecto = collect($proyectos)->firstWhere('id', $id);
-        
-        if(!$proyecto) return redirect('/proyectos');
+        $proyecto = Proyecto::find($id);
+
+        if (!$proyecto) return redirect('/proyectos');
         return view('proyectos.show', compact('proyecto'));
     }
 
     // Actualizar proyecto por ID (Muestra formulario y actualiza)
     public function edit($id)
     {
-        $proyectos = Proyecto::obtenerEstaticos();
-        $proyecto = collect($proyectos)->firstWhere('id', $id);
-        
-        if(!$proyecto) return redirect('/proyectos');
+        $proyecto = Proyecto::find($id);
+
+        if (!$proyecto) return redirect('/proyectos');
         return view('proyectos.edit', compact('proyecto'));
     }
 
     public function update(Request $request, $id)
     {
-        $proyectos = Proyecto::obtenerEstaticos();
-        foreach ($proyectos as $key => $p) {
-            if ($p['id'] == $id) {
-                $proyectos[$key]['nombre'] = $request->nombre;
-                $proyectos[$key]['fecha_inicio'] = $request->fecha_inicio;
-                $proyectos[$key]['estado'] = $request->estado;
-                $proyectos[$key]['responsable'] = $request->responsable;
-                $proyectos[$key]['monto'] = $request->monto;
-            }
+        $proyecto = Proyecto::find($id);
+
+        if ($proyecto) {
+            $proyecto->update([
+                'nombre' => $request->nombre,
+                'fecha_inicio' => $request->fecha_inicio,
+                'estado' => $request->estado,
+                'responsable' => $request->responsable,
+                'monto' => $request->monto,
+            ]);
         }
-        Proyecto::guardarEstaticos($proyectos);
+
         return redirect('/proyectos')->with('success', 'Proyecto actualizado exitosamente.');
     }
 
     // Eliminar proyecto por ID (Muestra vista de confirmación y elimina)
     public function deleteConfirm($id)
     {
-        $proyectos = Proyecto::obtenerEstaticos();
-        $proyecto = collect($proyectos)->firstWhere('id', $id);
-        
-        if(!$proyecto) return redirect('/proyectos');
+        $proyecto = Proyecto::find($id);
+
+        if (!$proyecto) return redirect('/proyectos');
         return view('proyectos.delete', compact('proyecto'));
     }
 
     public function destroy($id)
     {
-        $proyectos = Proyecto::obtenerEstaticos();
-        $proyectosFiltrados = array_filter($proyectos, function($p) use ($id) {
-            return $p['id'] != $id;
-        });
-        
-        Proyecto::guardarEstaticos(array_values($proyectosFiltrados));
+        Proyecto::where('id', $id)->delete();
+
         return redirect('/proyectos')->with('error', 'Proyecto eliminado.');
     }
 }

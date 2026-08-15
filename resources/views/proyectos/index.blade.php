@@ -21,21 +21,21 @@
     <tbody>
         @foreach($proyectos as $p)
         <tr>
-            <td>{{ $p['id'] }}</td>
-            <td>{{ $p['nombre'] }}</td>
+            <td>{{ $p->id }}</td>
+            <td>{{ $p->nombre }}</td>
             <td>
-                @if($p['estado'] == 'En progreso')
-                <span class="badge bg-primary">{{ $p['estado'] }}</span>
-                @elseif($p['estado'] == 'Pendiente')
-                <span class="badge bg-warning text-dark">{{ $p['estado'] }}</span>
+                @if($p->estado == 'En progreso')
+                <span class="badge bg-primary">{{ $p->estado }}</span>
+                @elseif($p->estado == 'Pendiente')
+                <span class="badge bg-warning text-dark">{{ $p->estado }}</span>
                 @else
-                <span class="badge bg-success">{{ $p['estado'] }}</span>
+                <span class="badge bg-success">{{ $p->estado }}</span>
                 @endif
             </td>
             <td>
-                <a href="/proyectos/{{ $p['id'] }}" class="btn btn-sm btn-info text-white">Ver</a>
-                <a href="/proyectos/{{ $p['id'] }}/editar" class="btn btn-sm btn-warning">Editar</a>
-                <a href="/proyectos/{{ $p['id'] }}/eliminar" class="btn btn-sm btn-danger">Eliminar</a>
+                <a href="/proyectos/{{ $p->id }}" class="btn btn-sm btn-info text-white">Ver</a>
+                <a href="/proyectos/{{ $p->id }}/editar" class="btn btn-sm btn-warning">Editar</a>
+                <a href="/proyectos/{{ $p->id }}/eliminar" class="btn btn-sm btn-danger">Eliminar</a>
             </td>
         </tr>
         @endforeach

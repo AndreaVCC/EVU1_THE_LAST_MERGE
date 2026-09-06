@@ -34,8 +34,10 @@
             </td>
             <td>
                 <a href="/proyectos/{{ $p->id }}" class="btn btn-sm btn-info text-white">Ver</a>
+                @if(session('usuario_autenticado') && session('usuario_autenticado')['id'] == $p->created_by)
                 <a href="/proyectos/{{ $p->id }}/editar" class="btn btn-sm btn-warning">Editar</a>
                 <a href="/proyectos/{{ $p->id }}/eliminar" class="btn btn-sm btn-danger">Eliminar</a>
+                @endif
             </td>
         </tr>
         @endforeach

@@ -3,7 +3,8 @@
 Sistema web para la gestión de proyectos de la empresa Tech Solutions, desarrollado para Desarrollo de Software Web I.
 
 - **Unidad 1:** listar, crear, ver, editar y eliminar proyectos, además de mostrar el valor simulado de la UF del día mediante un componente reutilizable.
-- **Unidad 2:** registro e inicio de sesión de usuarios (con cifrado de la clave), acceso a `/proyectos` protegido mediante middleware, y persistencia real en base de datos MySQL a través de Eloquent ORM.
+- **Unidad 2:** registro e inicio de sesión de usuarios (con cifrado de la clave), acceso a `/proyectos` protegido mediante middleware, y persistencia real en base de datos MySQL a través de Eloquent ORM. Además, validaciones en el CRUD de proyectos y autorización por propietario (solo quien creó un proyecto puede editarlo o eliminarlo).
+- **Unidad 3:** API REST del CRUD de proyectos (`/api/proyectos`), que expone las mismas operaciones en formato JSON con los códigos de respuesta HTTP correspondientes (201, 200, 404, 204).
 
 ## Integrantes (Grupo: The Last Merge)
 
@@ -75,6 +76,20 @@ Sistema web para la gestión de proyectos de la empresa Tech Solutions, desarrol
 
 Las rutas de `/proyectos` están protegidas por el middleware `usuario.autenticado`, que redirige a `/login` si no hay sesión activa.
 
+## API REST de Proyectos (Unidad 3)
+
+Además del CRUD web, el proyecto expone una API REST bajo el prefijo `/api/proyectos` (`routes/api.php`, controlador `App\Http\Controllers\Api\ProyectoApiController`). Responde en JSON, sin sesión ni vistas, con los siguientes endpoints:
+
+| Método | Ruta | Descripción | Código de éxito | Código si no existe |
+|---|---|---|---|---|
+| GET | `/api/proyectos` | Lista todos los proyectos (`[]` si no hay registros) | 200 | — |
+| POST | `/api/proyectos` | Crea un proyecto (todos los campos son requeridos) | 201 | — |
+| GET | `/api/proyectos/{id}` | Busca un proyecto por ID | 200 | 404 |
+| PUT / PATCH | `/api/proyectos/{id}` | Actualiza un proyecto por ID (devuelve todos los campos actualizados) | 201 | 404 |
+| DELETE | `/api/proyectos/{id}` | Elimina un proyecto por ID (respuesta vacía) | 204 | 404 |
+
+Campos esperados en el body (JSON) para crear/actualizar: `nombre`, `fecha_inicio` (formato `YYYY-MM-DD`), `estado`, `responsable`, `monto`. Si algún campo requerido falta o está vacío, la API responde `422` con el detalle del error de validación.
+
 ## Modelos
 
 - **Usuario**: `id`, `nombre`, `correo` (único), `clave` (cifrada con `Hash::make`).
@@ -82,3 +97,5 @@ Las rutas de `/proyectos` están protegidas por el middleware `usuario.autentica
 
 ## Vistas
 ![alt text](image.png)
+
+![alt text](image-1.png)
